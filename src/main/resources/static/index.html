@@ -1,52 +1,776 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
-<meta charset="UTF-8">
-<title>Gestion des étudiants</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Gestion des étudiants - v1.1.0</title>
+
+    <style>
+
+        /* ==========================================
+           CONFIGURATION GENERALE
+        ========================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fb;
+            color: #142744;
+            font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+        }
+
+        main {
+            width: min(1100px, 92%);
+            margin: 5vh auto;
+        }
+
+        /* ==========================================
+           HEADER
+        ========================================== */
+
+        header {
+            position: relative;
+            overflow: hidden;
+            padding: 36px 40px;
+            background: linear-gradient(
+                110deg,
+                #102646,
+                #184881
+            );
+            border-radius: 24px;
+            color: white;
+        }
+
+        .marque {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+        }
+
+        .version,
+        #total {
+            border-radius: 20px;
+            padding: 3px 11px;
+            font-size: 13px;
+            font-weight: 700;
+            background: #c3f5e5;
+            color: #105b50;
+        }
+
+        h1 {
+            font-size: clamp(26px, 4vw, 42px);
+            letter-spacing: -1px;
+            margin: 22px 0 4px;
+        }
+
+        header p {
+            margin: 0;
+            color: #d5e6ff;
+        }
+
+        .campus {
+            position: absolute;
+            bottom: 0;
+            right: 2%;
+            width: 38%;
+        }
+
+        /* ==========================================
+           ORGANISATION DES CARTES
+        ========================================== */
+
+        .grille {
+            display: grid;
+            grid-template-columns: 35% 1fr;
+            gap: 24px;
+            align-items: start;
+            margin-top: 24px;
+        }
+
+        section {
+            background: white;
+            border: 1px solid #e1e7f0;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 26px #17345809;
+            min-width: 0;
+        }
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 21px;
+            margin: 0 0 22px;
+        }
+
+        #total {
+            background: #e9efff;
+            color: #244dc1;
+        }
+
+        /* ==========================================
+           FORMULAIRE
+        ========================================== */
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 18px 0 7px;
+        }
+
+        input,
+        button {
+            width: 100%;
+            padding: 13px 15px;
+            font: inherit;
+            border-radius: 11px;
+            border: 1px solid #ced8e6;
+            color: inherit;
+        }
+
+        input {
+            transition: border-color 0.2s;
+        }
+
+        input::placeholder {
+            color: #697990;
+        }
+
+        input:focus {
+            outline: 3px solid #dce6ff;
+            border-color: #3463df;
+        }
+
+        button {
+            margin-top: 24px;
+            background: #2454d5;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #183ea8;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        /* ==========================================
+           MESSAGES
+        ========================================== */
+
+        #message {
+            margin: 14px 0 0;
+            padding: 12px;
+            border-radius: 10px;
+            color: #b12842;
+            background: #fff0f2;
+            font-size: 14px;
+        }
+
+        #message:empty {
+            display: none;
+        }
+
+        #message.ok {
+            color: #08765a;
+            background: #e2f8ef;
+        }
+
+        /* ==========================================
+           RECHERCHE
+        ========================================== */
+
+        #recherche {
+            background: #f6f8fc;
+        }
+
+        /* ==========================================
+           LISTE DES ETUDIANTS
+        ========================================== */
+
+        ul {
+            list-style: none;
+            margin: 16px 0 0;
+            padding: 0;
+            max-height: 440px;
+            overflow: auto;
+        }
+
+        .etudiant {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 8px;
+            transition: background 0.2s;
+        }
+
+        .etudiant:hover {
+            background: #f5f8ff;
+        }
+
+        .etudiant + .etudiant {
+            border-top: 1px solid #e8edf4;
+        }
+
+        /* Avatar avec les initiales */
+
+        .etudiant::before {
+            content: attr(data-initiales);
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            flex: none;
+            border-radius: 50%;
+            background: #e4edff;
+            color: #234db4;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .etudiant:nth-child(3n+2)::before {
+            background: #d7f6ec;
+            color: #136456;
+        }
+
+        .etudiant:nth-child(3n)::before {
+            background: #ffedd6;
+            color: #96491b;
+        }
+
+        .etudiant div {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        small,
+        #etat {
+            color: #576981;
+            font-size: 14px;
+        }
+
+        small {
+            display: block;
+        }
+
+        #etat {
+            text-align: center;
+            margin: 22px 0;
+        }
+
+        #etat:empty {
+            display: none;
+        }
+
+        /* ==========================================
+           FOOTER
+        ========================================== */
+
+        footer {
+            text-align: center;
+            color: #697990;
+            font-size: 13px;
+            margin-top: 30px;
+            padding: 15px;
+        }
+
+        /* ==========================================
+           RESPONSIVE DESIGN
+        ========================================== */
+
+        @media (max-width: 900px) {
+
+            .grille {
+                grid-template-columns: 1fr;
+            }
+
+            .campus {
+                width: 30%;
+            }
+        }
+
+        @media (max-width: 760px) {
+
+            main {
+                margin: 16px auto;
+            }
+
+            header,
+            section {
+                padding: 22px;
+            }
+
+            .campus {
+                display: none;
+            }
+
+            .grille {
+                gap: 16px;
+                margin-top: 16px;
+            }
+        }
+
+    </style>
 </head>
+
 <body>
-<h1>Gestion des étudiants</h1>
-<form id="formulaire">
-<input id="nom" placeholder="Nom">
-<input id="email" placeholder="Email">
-<button type="submit" id="ajouter">Ajouter</button>
-</form>
-<p id="message"></p>
-<ul id="liste"></ul>
+
+<main>
+
+    <!-- ==========================================
+         HEADER
+    ========================================== -->
+
+    <header>
+
+        <div class="marque">
+
+            <svg width="34"
+                 height="30"
+                 viewBox="0 0 34 30"
+                 aria-hidden="true">
+
+                <path
+                    d="M2 10 17 3 32 10 17 17Z
+                       M8 14V21Q17 28 26 21V14
+                       M32 10V21"
+                    fill="none"
+                    stroke="#9ff1d6"
+                    stroke-width="2.2"
+                    stroke-linejoin="round"/>
+            </svg>
+
+            <strong>Campus</strong>
+
+            <span class="version">v1.1.0</span>
+
+        </div>
+
+        <h1>Gestion des étudiants</h1>
+
+        <p>
+            Ajoutez un étudiant ou retrouvez ses coordonnées.
+        </p>
+
+        <!-- Illustration de l'université -->
+
+        <svg class="campus"
+             viewBox="0 0 410 205"
+             aria-hidden="true">
+
+            <circle cx="300"
+                    cy="92"
+                    r="59"
+                    fill="#ffca78"/>
+
+            <g fill="none"
+               stroke="#91b9ea"
+               stroke-width="2"
+               stroke-linejoin="round">
+
+                <!-- Nuages -->
+
+                <path d="M29 84h63
+                         M52 74h63
+                         M325 45h55
+                         M346 35h44
+                         M10 196h390"/>
+
+                <!-- Oiseaux -->
+
+                <path d="M72 42q7-8 15 0 8-8 15 0
+                         M116 57q6-6 12 0 6-6 12 0"/>
+
+                <!-- Bâtiment -->
+
+                <path fill="#216194"
+                      d="M46 190V110H350V190Z"/>
+
+                <path stroke-width="12"
+                      stroke-dasharray="11 9"
+                      d="M63 135H340M63 163H340"/>
+
+                <path fill="#153968"
+                      d="M115 99H282V190H115Z"/>
+
+                <!-- Colonnes -->
+
+                <path stroke="#d2e7ff"
+                      stroke-width="13"
+                      d="M134 110V184
+                         M166 110V184
+                         M230 110V184
+                         M262 110V184"/>
+
+                <!-- Toit et escaliers -->
+
+                <path fill="#d2e7ff"
+                      d="M99 102 198 50 297 102Z
+                         M107 184H289V190H107Z
+                         M96 190H300V196H96Z"/>
+
+                <path fill="#184881"
+                      d="M123 96 198 58 273 96Z"/>
+
+                <circle cx="198"
+                        cy="81"
+                        r="8"
+                        fill="#ffca78"/>
+
+                <!-- Drapeau -->
+
+                <path d="M198 50V13"
+                      stroke="white"/>
+
+                <path d="M198 13h32l-9 9 9 9h-32Z"
+                      fill="#8de6cd"
+                      stroke="none"/>
+
+                <!-- Arbres -->
+
+                <g fill="#68c9b2" stroke="#123c61">
+
+                    <ellipse cx="39"
+                             cy="150"
+                             rx="18"
+                             ry="34"/>
+
+                    <ellipse cx="357"
+                             cy="142"
+                             rx="19"
+                             ry="42"/>
+
+                    <ellipse cx="383"
+                             cy="164"
+                             rx="13"
+                             ry="24"/>
+
+                    <path d="M39 148V195
+                             M357 130V195
+                             M383 159V195"/>
+
+                </g>
+
+            </g>
+
+        </svg>
+
+    </header>
+
+    <!-- ==========================================
+         CONTENU PRINCIPAL
+    ========================================== -->
+
+    <div class="grille">
+
+        <!-- CARTE AJOUT ETUDIANT -->
+
+        <section>
+
+            <h2>Nouvel étudiant</h2>
+
+            <form id="formulaire" novalidate>
+
+                <label for="nom">
+                    Nom complet
+                </label>
+
+                <input
+                    id="nom"
+                    type="text"
+                    placeholder="Ex. Sara Alaoui"
+                    autocomplete="name">
+
+                <label for="email">
+                    Adresse e-mail
+                </label>
+
+                <input
+                    id="email"
+                    type="email"
+                    placeholder="sara@univ.ma"
+                    autocomplete="email">
+
+                <button type="submit" id="ajouter">
+                    Ajouter
+                </button>
+
+            </form>
+
+            <p id="message" role="status"></p>
+
+        </section>
+
+        <!-- CARTE LISTE ETUDIANTS -->
+
+        <section>
+
+            <h2>
+                Annuaire des étudiants
+                <span id="total">0</span>
+            </h2>
+
+            <input
+                id="recherche"
+                type="search"
+                aria-label="Rechercher un étudiant"
+                placeholder="Rechercher par nom ou e-mail">
+
+            <ul id="liste"></ul>
+
+            <p id="etat" role="status">
+                Chargement…
+            </p>
+
+        </section>
+
+    </div>
+
+    <footer>
+        Campus · Gestion des étudiants · Version 1.1.0
+    </footer>
+
+</main>
+
 <script>
-async function charger() {
-const reponse = await fetch("/api/etudiants");
-const etudiants = await reponse.json();
-const liste = document.getElementById("liste");
-liste.innerHTML = "";
-for (const e of etudiants) {
-const li = document.createElement("li");
-li.className = "etudiant";
-li.textContent = e.nom + " (" + e.email + ")";
-liste.appendChild(li);
-}
-}
-document.getElementById("formulaire").addEventListener("submit", async (evenement) => {
-evenement.preventDefault();
-const message = document.getElementById("message");
-message.textContent = "";
-const reponse = await fetch("/api/etudiants", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-nom: document.getElementById("nom").value,
-email: document.getElementById("email").value
-})
-});
-if (reponse.ok) {
-document.getElementById("formulaire").reset();
-await charger();
-} else {
-const erreur = await reponse.json();
-message.textContent = erreur.message;
-}
-});
-charger();
+
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
+
+    const parId = id => document.getElementById(id);
+
+    const api = "/api/etudiants";
+
+    let etudiants = [];
+
+    let requete = 0;
+
+    let erreurLecture = false;
+
+    // ==========================================
+    // AFFICHAGE DES ETUDIANTS
+    // ==========================================
+
+    function afficher() {
+
+        const filtre = parId("recherche")
+            .value
+            .trim()
+            .toLowerCase();
+
+        const resultats = etudiants.filter(e =>
+            (e.nom + " " + e.email)
+                .toLowerCase()
+                .includes(filtre)
+        );
+
+        // Mise à jour du compteur
+
+        parId("total").textContent = resultats.length;
+
+        // Gestion de la liste vide
+
+        parId("etat").textContent = resultats.length
+            ? ""
+            : (filtre
+                ? "Aucun résultat."
+                : "Aucun étudiant inscrit.");
+
+        if (erreurLecture) {
+
+            parId("etat").textContent =
+                "Impossible de mettre à jour l’annuaire.";
+        }
+
+        // Création des lignes
+
+        const lignes = resultats.map(e => {
+
+            const li = document.createElement("li");
+
+            li.className = "etudiant";
+
+            // Génération automatique des initiales
+
+            li.dataset.initiales = e.nom
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(mot => mot.charAt(0))
+                .join("")
+                .toUpperCase();
+
+            const infos = document.createElement("div");
+
+            const nom = document.createElement("strong");
+
+            const email = document.createElement("small");
+
+            nom.textContent = e.nom;
+
+            email.textContent = e.email;
+
+            infos.append(nom, email);
+
+            li.append(infos);
+
+            return li;
+        });
+
+        parId("liste").replaceChildren(...lignes);
+    }
+
+    // ==========================================
+    // CHARGEMENT DEPUIS SPRING BOOT
+    // ==========================================
+
+    async function charger() {
+
+        const numero = ++requete;
+
+        try {
+
+            const reponse = await fetch(api);
+
+            if (!reponse.ok) {
+                throw new Error();
+            }
+
+            const donnees = await reponse.json();
+
+            if (numero !== requete) {
+                return;
+            }
+
+            erreurLecture = false;
+
+            etudiants = donnees;
+
+            afficher();
+
+        } catch {
+
+            if (numero !== requete) {
+                return;
+            }
+
+            erreurLecture = true;
+
+            afficher();
+        }
+    }
+
+    // ==========================================
+    // RECHERCHE EN TEMPS REEL
+    // ==========================================
+
+    parId("recherche").addEventListener(
+        "input",
+        afficher
+    );
+
+    // ==========================================
+    // AJOUT D'UN ETUDIANT
+    // ==========================================
+
+    parId("formulaire").addEventListener(
+        "submit",
+        async evenement => {
+
+            evenement.preventDefault();
+
+            const message = parId("message");
+
+            const bouton = parId("ajouter");
+
+            message.textContent = "";
+
+            message.className = "";
+
+            bouton.disabled = true;
+
+            try {
+
+                const reponse = await fetch(api, {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        nom: parId("nom").value,
+
+                        email: parId("email").value
+
+                    })
+                });
+
+                // Gestion des erreurs retournées par Spring Boot
+
+                if (!reponse.ok) {
+
+                    const erreur = await reponse
+                        .json()
+                        .catch(() => ({}));
+
+                    message.textContent =
+                        erreur.message || "Ajout impossible.";
+
+                    return;
+                }
+
+                // Réinitialisation du formulaire
+
+                parId("formulaire").reset();
+
+                parId("recherche").value = "";
+
+                // Notification de succès
+
+                message.className = "ok";
+
+                message.textContent =
+                    "Étudiant ajouté avec succès.";
+
+                // Actualisation de la liste
+
+                await charger();
+
+            } catch {
+
+                message.textContent =
+                    "Impossible de contacter le serveur.";
+
+            } finally {
+
+                bouton.disabled = false;
+            }
+        }
+    );
+
+    // Chargement initial
+
+    charger();
+
 </script>
+
 </body>
 </html>
