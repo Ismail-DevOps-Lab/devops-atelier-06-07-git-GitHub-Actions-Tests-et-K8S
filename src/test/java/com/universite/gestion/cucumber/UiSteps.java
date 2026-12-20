@@ -2,6 +2,7 @@ package com.universite.gestion.cucumber;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Soit;
@@ -18,6 +19,7 @@ public class UiSteps {
 @Value("${local.server.port}")
 private int port;
 private WebDriver driver;
+private String nomAjoute;
 @Before("@ui or @smoke")
 public void ouvrirLeNavigateur() {
 ChromeOptions options = new ChromeOptions();
@@ -50,8 +52,14 @@ driver.findElement(By.id("ajouter")).click();
 }
 @Alors("l'étudiant {string} apparaît dans la liste affichée")
 public void lEtudiantApparait(String nom) {
-attendre().until(d -> d.findElements(By.cssSelector("#liste .etudiant"))
-.stream().anyMatch(li -> li.getText().contains(nom)));
+
+    attendre().until(
+        ExpectedConditions.refreshed(
+            d -> d.findElements(By.cssSelector("#liste .etudiant"))
+                  .stream()
+                  .anyMatch(li -> li.getText().contains(nom))
+        )
+    );
 }
 @Alors("le message affiché est {string}")
 public void leMessageAfficheEst(String message) {
@@ -68,5 +76,22 @@ return new WebDriverWait(driver, Duration.ofSeconds(5));
 private String baseUrl() {
 String externe = System.getProperty("app.baseUrl");
 return externe != null ? externe : "http://localhost:" + port;
+}
+@Quand("j'ajoute depuis l'interface un étudiant avec un email unique")
+public void jAjouteUnEtudiantUnique() {
+
+    String suffixe = String.valueOf(System.currentTimeMillis());
+
+    nomAjoute = "Smoke " + suffixe;
+
+    saisir("nom", nomAjoute);
+
+    saisir("email", "smoke" + suffixe + "@univ.ma");
+
+    driver.findElement(By.id("ajouter")).click();
+}
+@Alors("l'étudiant ajouté apparaît dans la liste affichée")
+public void lEtudiantAjouteApparait() {
+    lEtudiantApparait(nomAjoute);
 }
 }
