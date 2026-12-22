@@ -42,7 +42,7 @@ spec:
           command: ["sh", "-c", "until nc -z db 5432; do echo 'Attente de PostgreSQL'; sleep 2; done"]
       containers:
         - name: web
-          image: ghcr.io/ismail-devops-lab/devops-atelier-06-git-github-actions-tests:latest
+          image: ghcr.io/ismail-devops-lab/devops-atelier-06-07-git-github-actions-tests-et-k8s:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

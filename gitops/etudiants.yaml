@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: etudiants
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ismail-DevOps-Lab/devops-atelier-06-07-git-GitHub-Actions-Tests-et-K8S.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: etudiants
+  syncPolicy:
+    automated: {}
+---
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: etudiants
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: argocd
+  applicationRefs:
+    - namePattern: etudiants
+      images:
+        - alias: web
+          imageName: ghcr.io/ismail-devops-lab/devops-atelier-06-07-git-github-actions-tests-et-k8s:latest
+          commonUpdateSettings:
+            updateStrategy: digest
